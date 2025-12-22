@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { StyleSheet, View, FlatList, Image, ActivityIndicator, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import TaskBar from '../components/TaskBar';
@@ -6,8 +6,7 @@ import FilterButton, { FilterType } from '../components/FilterButton';
 import Card from '../components/Card';
 import CocktailModal from '../components/CocktailModal';
 import { Cocktail, CocktailDetail } from '../types/cocktail';
-import { getRandomCocktails, searchCocktailsByName, searchCocktailsByNameAndFilter, getCocktailDetails, getRandomCocktail } from '../services/cocktailApi';
-import { useShakeDetection } from '../hooks/useShakeDetection';
+import { getRandomCocktails, searchCocktailsByName, searchCocktailsByNameAndFilter, getCocktailDetails } from '../services/cocktailApi';
 
 export default function HomeScreen() {
   const [cocktails, setCocktails] = useState<Cocktail[]>([]);
@@ -25,41 +24,6 @@ export default function HomeScreen() {
   useEffect(() => {
     loadRandomCocktails();
   }, []);
-
-  // Função para buscar e abrir drink aleatório quando detectar shake
-  const handleShake = useCallback(async () => {
-    try {
-      setModalVisible(true);
-      setLoadingDetails(true);
-      setSelectedCocktail(null);
-
-      // Buscar um drink aleatório
-      const randomCocktail = await getRandomCocktail();
-      
-      if (randomCocktail) {
-        // Buscar detalhes completos
-        const details = await getCocktailDetails(randomCocktail.idDrink);
-        setSelectedCocktail(details);
-      } else {
-        console.error('Não foi possível obter um drink aleatório');
-        setLoadingDetails(false);
-        setModalVisible(false);
-      }
-    } catch (err) {
-      console.error('Error handling shake:', err);
-      setLoadingDetails(false);
-      setModalVisible(false);
-    } finally {
-      setLoadingDetails(false);
-    }
-  }, []);
-
-  // Detectar shake do dispositivo
-  useShakeDetection({
-    threshold: 1.5, // Sensibilidade do shake
-    debounceTime: 1500, // Tempo mínimo entre shakes (1.5 segundos)
-    onShake: handleShake,
-  });
 
   const loadRandomCocktails = async () => {
     try {
